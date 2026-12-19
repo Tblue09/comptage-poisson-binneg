@@ -1,0 +1,468 @@
+---
+title: "RÉGRESSION DE POISSON ET BINOMIALE NÉGATIVE"
+author: "Juste"
+date: "`r Sys.Date()`"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, include = FALSE)
+```
+
+## INTRODUCTION
+
+L’analyse des données de comptage joue un rôle essentiel dans de nombreux domaines comme l’épidémiologie, l’économie et les sciences sociales. En effet, de nombreuses situations impliquent la modélisation d’un nombre d’événements se produisant dans un laps de temps donné ou dans une unité spécifique, comme le nombre d’accidents de la route par jour, le nombre d’appels reçus par un standard téléphonique, ou encore le nombre de clients visitant un magasin en une heure.
+
+Dans ces situations, les modèles linéaires classiques ne sont pas adaptés car la variable à expliquer est discrète et ne suit pas une distribution normale. C’est dans ce contexte que le modèle de Poisson est utilisé. Il permet de modéliser des variables de comptage et repose sur l’hypothèse que le nombre d’événements suit une distribution de Poisson.
+
+Notre objectif est de présenter le modèle de Poisson en expliquant son formalisme mathématique, les hypothèses sous-jacentes, ses méthodes d’estimation et ses limites. Nous verrons également quelques applications concrètes de ce modèle et les cas où il peut être amélioré ou remplacé par d'autres approches, comme le modèle binomial négatif en cas de surdispersion.
+
+## Définition et hypothèses du modèle
+
+**Définition**
+
+Les modèles de comptage ou modèle poisson sont des modèles qui permettent de modéliser un nombre entier correspondant le plus souvent au nombre d'occurences d'un évènement. Ils appartienent à la classe des modèles linéaires généralisés (GLM) avec une fonction logarithme comme fonction de lien.Son utilisation est adaptée pour expliquer une variable discrète , un entier plus spécifiquement.
+
+Pour une variable dépendante binaire, les modèles Poisson sont aussi utilisés afin d'estimer des prévalence ratios. Ils peuvent également être sollicités pour estimer les taux en rapportant un nombre d'évènements à une durée d'exposition.
+
+**Hypothèses du modèle**
+
+1.  Indépendance des données
+
+2.  Les données sont distribuées selon une loi de Poisson
+
+3.  $E(Y \mid X) = V(Y \mid X)$
+
+## Modèle
+
+**Distribution de Poisson**
+
+$$P(Y_i = k \mid X_i) = \frac{\lambda_i^k e^{-\lambda_i}}{k!}, \quad k = 0,1,2, \dots $$
+
+où $\lambda_i$ est l'espérance conditionnelle de $Y_i$ :
+
+$$
+\mathbb{E}[Y_i \mid X_i] = \lambda_i.
+$$
+
+Le paramètre $\lambda_i$ est strictement positif. On utilise une transformation logarithmique afin de le relier linéairement aux covariables $X_i = (x_{1,i}, \dots, x_{p,i})$ :
+
+$$
+\ln(\lambda_i) = \beta_0 + \beta_1 x_{1,i} + \dots + \beta_p x_{p,i}.
+$$
+
+On peut aussi l'écrire sous la forme exponentielle :
+
+$$
+\lambda_i = \exp(\beta_0 + \beta_1 x_{1,i} + \dots + \beta_p x_{p,i}).
+$$
+
+où :
+
+\begin{itemize}
+    \item $ \beta_0, \beta_1, \dots, \beta_p $ sont les paramètres inconnus à estimer,
+    \item $ x_{1,i}, \dots, x_{p,i} $ sont les valeurs des covariables pour l’observation \( i \).
+\end{itemize}
+
+## Estimation des paramêtres
+
+\textbf{Fonction de Vraisemblance}
+
+Étant donné un échantillon de $n$ observations indépendantes, la fonction de vraisemblance est :
+
+$$
+L(\beta) = \prod_{i=1}^{n} \frac{\lambda_i^{y_i} e^{-\lambda_i}}{y_i!}.
+$$
+
+En prenant le logarithme, on obtient la log-vraisemblance :
+
+$$
+\ell(\beta) = \sum_{i=1}^{n} \left[ y_i \ln(\lambda_i) - \lambda_i - \ln(y_i!) \right].
+$$
+
+En remplaçant $\lambda_i = \exp(X_i \beta)$, cela devient :
+
+$$
+\ell(\beta) = \sum_{i=1}^{n} \left[ y_i (X_i \beta) - \exp(X_i \beta) - \ln(y_i!) \right].
+$$
+
+Le terme $\sum_{i=1}^{n}  \ln(y_i!)$ est constant et peut être ignoré dans le processus de maximisation.
+
+La fonction de score, qui est la dérivée de la log-vraisemblance par rapport à $\beta$, est : $$ \mathbf{U}(\beta) = \frac{\partial \log L(\beta)}{\partial \beta} = X^\top (\mathbf{y} - e^{X \beta})
+$$
+
+où $$ \mathbf{y} = (y_1, y_2, \dots, y_n)^\top $$ est le vecteur des observations, et $$ e^{X\beta} = \left(e^{X_1\beta}, e^{X_2\beta}, \dots, e^{X_n\beta}\right)^\top $$ est le vecteur des prédictions exponentielles du modèle.
+
+L'estimation de $\beta$ est obtenue en résolvant l'équation du score :
+
+$$
+X^\top (\mathbf{y} - e^{X\beta}) = 0
+$$ La solution de cette équation n'admet pas de forme analytique, on utilise donc les méthodes itératives comme celle de **Newton-Raphson**
+
+L'hypothèse de l'égalité entre la moyenne et la variance n'est pas toujours vérifiée, dans ces cas on migre vers les modèles de Poisson apparentés (Quasi-Poisson, Binomial Négatif)
+
+**Modèle Quasi-Poisson**
+
+Le principe d'un modèle linéaire généralisé (GLM) avec une distribution "quasi" Poisson repose sur l'ajout d'un paramètre de surdispersion, noté $\phi$, à l'équation de variance du modèle. Concrètement, si l'espérance de $Y_i$ est $\mu_i$, la variance de $Y_i$ devient $\phi \cdot \mu_i$. Ce paramètre $\phi$ permet d'ajuster la dispersion des données, ce qui est particulièrement utile lorsque la variabilité observée dépasse celle prédite par une distribution Poisson classique. Le prédicteur linéaire et la fonction de lien (logarithme) restent identiques à ceux d'un GLM Poisson standard. La seule différence réside dans l'estimation de $\phi$, qui sert à corriger le modèle en tenant compte de la surdispersion. Les estimations des paramètres ne changent pas, mais leurs écarts-types sont ajustés en étant multipliés par $\sqrt{\phi}$. Cela peut influencer l'interprétation des résultats : certains paramètres auparavant significatifs peuvent ne plus l'être après cette correction. Le quasi-AIC (ou QAIC) a été introduit pour permettre des comparaisons entre modèles quasi-Poisson ou avec d’autres modèles. En effet, la vraisemblance de ce modèle ne peut pas être explicitement définie, car il ne repose pas sur une véritable distribution de probabilité. Au lieu de cela, il utilise une procédure appelée pseudo-maximum de vraisemblance pour estimer les paramètres.
+
+Pour estimer le paramètre de surdispersion $\phi$ dans un modèle **quasi-Poisson**, on utilise les résidus de pearson obtenus à partir d'un modèle de Poisson standard : $$
+   r_i = \frac{Y_i - \hat{\mu}_i}{\sqrt{\hat{\mu}_i}}
+   $$\
+où $Y_i$ est la valeur observée et $\hat{\mu}_i$ est la valeur prédite par le modèle Poisson.
+
+Le paramètre de surdispersion $\phi$ est estimé en utilisant la somme des carrés des résidus de Pearson, divisée par les degrés de liberté résiduels :\
+$$
+   \hat{\phi} = \frac{\sum_{i=1}^n r_i^2}{n - p}
+   $$
+
+-   Si $\hat{\phi} \approx 1$, cela indique qu'il n'y a pas de surdispersion, et un modèle Poisson standard est suffisant.\
+-   Si $\hat{\phi} > 1$, cela suggère une surdispersion, et le modèle quasi-Poisson est plus approprié.\
+-   Si $\hat{\phi} < 1$, cela indique une sous-dispersion (moins fréquent).
+
+Le modèle quasi-Poisson, bien qu'utile pour corriger les écarts-types, ne modifie pas les prédictions ponctuelles par rapport au modèle Poisson standard. Dans le cas où la variance est trés grande par rapport à la moyenne $\hat{\phi}$ supérieur à 15-20, le modèle Binomial Négative est plus adapté.
+
+**Modèle Binomiale négative**
+
+Lorsque la surdispersion est très forte, la distribution Binomiale Négative est requise, elle contient un paramètre qui permet de gérer la surdispersion. C'est une combinaison de loi Poisson et de loi Gamma. Cette combinaison se résume à deux paramètres clés :\
+- $\mu$ : la moyenne de la distribution,\
+- $\phi$ : le paramètre de dispersion, qui contrôle le degré de surdispersion.
+
+La distribution BN est notée :\
+$$
+Y \sim NB(\mu, \phi)
+$$\
+avec :\
+- **Espérance** : $E(Y) = \mu$,\
+- **Variance** : $\text{Var}(Y) = \mu + \frac{\mu^2}{\phi}$.
+
+------------------------------------------------------------------------
+
+Gestion de la surdispersion
+
+Le deuxième terme de la variance, $\frac{\mu^2}{}$, joue un rôle crucial dans la gestion de la surdispersion :\
+- Si $k$ est **grand** (par rapport à $\mu^2$), le terme $\frac{\mu^2}{k}$ se rapproche de 0, et la variance de $Y$ devient $\mu$. Dans ce cas, la distribution BN converge vers une distribution de **Poisson**, et il serait tout aussi approprié d'utiliser cette dernière.\
+- Si $k$ est **petit**, le terme $\frac{\mu^2}{k}$ devient significatif, ce qui augmente la variance et introduit de la **surdispersion**. Plus $k$ est petit, plus la surdispersion est grande.
+
+------------------------------------------------------------------------
+
+Spécification d'un GLM avec une distribution BN
+
+Un modèle GLM avec une distribution binomiale négative se spécifie en trois étapes :
+
+1.  **Hypothèse de distribution**\
+    On suppose que les observations $Y_i$ suivent une distribution binomiale négative de moyenne $\mu_i$ et de paramètre de dispersion $k$ :\
+    $$
+    Y_i \sim NB(\mu_i, k)
+    $$\
+    avec :\
+    $$
+    E(Y_i) = \mu_i \quad \text{et} \quad \text{Var}(Y_i) = \mu_i + \frac{\mu_i^2}{k}.
+    $$
+
+2.  **Prédicteur linéaire**\
+    Le prédicteur linéaire $\eta_i$ est défini comme une combinaison linéaire des variables explicatives :\
+    $$
+    \eta_i = \beta_0 + \beta_1 X_{1i} + \dots + \beta_p X_{pi}.
+    $$
+
+3.  **Fonction de lien**\
+    La fonction de lien relie la moyenne $\mu_i$ au prédicteur linéaire $\eta_i$. Pour les modèles BN, on utilise généralement la fonction de lien **logarithmique** :\
+    $$
+    \log(\mu_i) = \eta_i.
+    $$
+
+## Application
+
+Le German Health Reform Registry a été établi pour collecter des données détaillées sur l'utilisation des services de santé en Allemagne, dans le but d'évaluer et d'améliorer le système de santé allemand. Les informations recueillies, telles que le nombre de visites chez le médecin, les jours d'hospitalisation, le niveau d'éducation, l'âge, le statut professionnel et d'autres variables démographiques, permettent aux chercheurs et aux décideurs politiques d'analyser les comportements de recours aux soins et d'identifier les facteurs influençant ces comportements. Ces analyses sont essentielles pour informer les réformes du système de santé, optimiser l'allocation des ressources et améliorer la qualité des soins prodigués à la population.
+
+Le jeu de données rwm1984 a été extrait d'un ensemble de données plus vaste, le German Health Reform Registry, couvrant la période de 1984 à 1988.
+
+## Objectif de l'Analyse
+
+L'objectif principal est d'anayser les données afin de mieux comprendre les facteurs influençant la fréquence des visites médicales et d'évaluer l'impact de différentes variables socio-économiques et démographiques sur l'utilisation des services de santé.
+
+## Description de notre base de données.
+
+Il s'agit d'un jeu de données de 2296 observations pour 10 variables. Ce jeu de données renseigne sur le nombre de visites chez un medecin au cours de l'année . Cette variable cible nous permet d'ajuster un modèle de régression de Poisson étant donné que c'est du comptage. Les autres variables constituent les caractéristiques soci-démographiques et autres des patients.
+
+Description des Variables
+
+| Variable | Description                                                 |
+|----------|-------------------------------------------------------------|
+| docvis   | Nombre de visites chez le médecin au cours de l'année       |
+| hospvis  | Nombre de jours passés à l'hôpital durant l'année           |
+| age      | Âge des individus                                           |
+| outwork  | Statut d'emploi (1 = sans emploi, 0 = employé)              |
+| female   | Sexe (1 = femme, 0 = homme)                                 |
+| married  | Statut marital (1 = marié, 0 = non marié)                   |
+| kids     | Présence d'enfants (1 = a des enfants, 0 = pas d'enfants)   |
+| hhninc   | Revenu annuel du ménage en marks                            |
+| educ     | Nombre d'années d'éducation formelle                        |
+| self     | Statut d'auto-emploi (1 = travailleur indépendant, 0 = non) |
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)
+library(ggplot2)
+library(AER)
+library(skimr)
+library(COUNT)
+library(performance)
+library(gtsummary)
+library(ggstats)
+```
+
+```{r include=FALSE}
+data("rwm1984")
+
+data2 <- rwm1984%>%
+  filter( !(docvis==0 & row_number() %in% 1:3800))
+
+
+data2 <- data2%>%
+  select(-edlevel1, -edlevel2, -edlevel3, -edlevel4,-edlevel)
+
+
+
+```
+
+
+
+```{r message=FALSE, warning=FALSE}
+base <- data2
+
+```
+
+```{r}
+# transformation des variables
+base <- base%>%
+  mutate(across(c(female, outwork,married,self,kids), as.factor))
+```
+
+**Statistiques descriptives**
+
+```{r}
+ggplot(base)+ aes(y = docvis, x=age) +
+  geom_point(fill = "skyblue", color = "black")+
+  labs(x="age",y="Nombre de visites")
+
+```
+
+Ce graphique qui montre le nuage de points des visites en fonction de l'age, nous motive dans le choix d'un modèle de poisson.
+
+```{r}
+hist_los <- ggplot(base, aes(x = docvis)) +
+  geom_histogram(aes(y = after_stat(count)), fill = "skyblue", color = "black") +
+  labs(title = "Distribution du nombre de visites chez un doctor (docvis)", x = "Jours", y = "Fréquence")+geom_histogram(aes(rpois(2296,3)), fill="red", alpha=0.2, color="black")
+
+```
+
+```{r}
+
+bp_los <- base|>ggplot()+
+  aes(x=docvis)+
+  geom_boxplot(fill="blue")
+
+gridExtra::grid.arrange(hist_los,bp_los, ncol=2)
+```
+
+Le boxplot et l'histogramme de la variable docvis révèle une distribution fortement asymétrique avec une majorité d'observations proches de 2 jours et la présence de nombreuses valeurs extrêmes. La concentration des points à la base du graphique indique que la plupart des individus ont peu de visites chez le médecin, tandis que certains en enregistrent un nombre très élevé, dépassant parfois 100 visites annuelles. Ces outliers pourraient refléter des cas particuliers, tels que des patients atteints de maladies chroniques, nécessitant une analyse approfondie.
+
+```{r}
+moy_docvis = mean(base$docvis)
+
+box_pro <- ggplot(base, aes(y = kids, x = docvis, group = kids)) +
+  geom_boxplot() +
+  labs(y ="Kids", x = "docvis (jours)") +
+  theme(legend.position = "none")+
+  scale_y_discrete(labels=c("1"="Avec enfant","0"="Sans enfant"))+
+  geom_vline(xintercept = moy_docvis, color = "red", linetype = "dashed", linewidth = 1)
+
+box_gen <- ggplot(base, aes(y = married, x = docvis, fill = married)) +
+  geom_boxplot() +
+  labs(y = "Married", x = "docvis (jours)") +
+  theme(legend.position = "none")+
+  scale_y_discrete(labels=c("1"="Marié","0"="Non marié"))+
+  geom_vline(xintercept = moy_docvis, color = "red", linetype = "dashed", linewidth = 1)
+
+box_type <- ggplot(base, aes(y = female, x = docvis, fill = female)) +
+    geom_boxplot() +
+    labs(y = "Sexe", x = "docvis (jours)") +
+    theme(legend.position = "none")+
+  scale_y_discrete(labels=c("1"="Femme","0"="Homme"))+
+  geom_vline(xintercept = moy_docvis, color = "red", linetype = "dashed", linewidth = 1)
+
+box_died <- ggplot(base, aes(y = outwork, x = docvis, fill = outwork)) +
+    geom_boxplot() +
+    labs(y = "Statut d'emploi", x = "docvis (jours)") +
+    theme(legend.position = "none")+
+  scale_y_discrete(labels=c("1"="Sans emploi","0"="Employé"))+
+  geom_vline(xintercept = moy_docvis, color = "red", linetype = "dashed", linewidth = 1)
+
+gridExtra::grid.arrange(box_pro,box_gen, box_type,box_died, ncol=2,nrow=2)
+```
+
+On constate une variation du nombre de jours passés à l'hopital selon la procédure, le sexe ou le type d'admission
+
+```{r message=FALSE, warning=FALSE}
+# Partionnement de la base
+set.seed(123)  
+train_data <- sample_frac(base, size = 0.8)
+test_data <- base%>%anti_join(train_data)
+
+```
+
+```{r}
+# modélisation
+
+mod_ps <- glm(docvis ~ ., family="poisson", data =train_data)
+summary(mod_ps)
+capture.output(summary(mod_ps), file = "mod_ps.txt")
+
+```
+
+**Test de surdispersion**
+
+```{r}
+dispersiontest(mod_ps)
+capture.output(dispersiontest(mod_ps), file = "mod_ps_distest.txt")
+```
+
+Le test de Overdispersion montre une p-value inférieure à 5 %. Donc il y a violation de l'hypothèse d'équidispersion. Le modèle de poisson est donc inadapté.
+
+```{r}
+mod_qp <- glm(docvis ~ ., family="quasipoisson", data =train_data)
+summary(mod_qp)
+capture.output(summary(mod_qp), file = "mod_qp.txt")
+```
+
+```{r}
+capture.output(check_overdispersion(mod_qp),file="disp_qb_txt")
+```
+
+Dans le modele quasi-poisson, les coefficients sont démeurés inchangés. Cependant les écarts types associés ont augmenté ce qui a rendu quelques variables qui étaient significatives non significatif. C'est le cas par exemple des variables : Kids, Married, Outwork etc
+
+**Modèle Binomial Négatif**
+
+```{r}
+mod_bn <- glm.nb(docvis~., data = train_data)
+summary(mod_bn)
+gtsummary::tbl_regression(mod_bn, exponentiate = T, show_single_row = c("outwork","kids","female","self","married"), label = list(outwork ~"Sans emploi",kids~ "Avec enfant",age~ "Age",female~ "Femme",self~"Auto-emploi", married ~ "Marié"))
+```
+
+```{r}
+mod_bn1 <- glm.nb(docvis ~  hospvis + age + outwork + female + kids + hhninc  , data = train_data)
+summary(mod_bn1)
+```
+- Sélection de modèle
+
+```{r}
+rbind(c(Model1= "AIC 1", Model2= "AIC 2"),c(mod_bn$aic,mod_bn1$aic))
+```
+Au vu des AIC, le meilleur modèle s'apparente au modèle 2
+
+**Validation du modèle**
+
+- Test de linéarité
+
+```{r}
+plot(mod_bn1, which = 1)
+
+```
+Ce graphique représente les résidus de Pearson en fonction des valeurs ajustées pour un modèle de régression binomiale négative généralisée (glm.nb). La majorité des résidus sont centrés autour de zéro, indiquant un ajustement globalement correct.
+
+
+-   Test de la déviance
+
+Ce test nous permet de mesurer la contribution de chaque variable explicative sur la variable cible
+
+```{r}
+anova(mod_bn1, test="Chisq")
+capture.output(anova(mod_bn1, test="Chisq"),file = "dev.txt")
+capture.output(summary(mod_bn1),file = "mod_bn.txt")
+```
+
+Ce test de la deviance indique que les variables explicatives (hospvis,age,outwork,Sexe, hhninc, married) contribuent hautement à la variable réponse.Par contre, les variables Educ et kids et self n'y contribuent pas.
+
+-   Test de rapport de vraisemblance
+
+```{r}
+model_0 <- glm.nb(docvis~1, data= train_data)
+anova(model_0, mod_bn, test="LRT")
+capture.output(anova(model_0, mod_bn1, test="LRT"), file="rv.txt")
+```
+
+Le test de rapport de vraisemblance vérifie si un modèle complexe c'est à dire avec plus de variables explicatives est meilleur q'un modèle simple. Ce test ressort une p-value \< 5 %. Cela témoigne de la pertinence de ce modèle.
+
+```{r}
+# Graphique des résidus
+par(mfrow = c(2, 2))
+pearson_resid <- residuals(mod_bn1, type = "pearson")
+deviance_resid <- residuals(mod_bn1, type = "deviance")
+plot(mod_bn1, which = 1, "Test de linéarité")
+plot(pearson_resid, main = "Résidus de Pearson")
+abline(h = 0, col = "red")
+plot(deviance_resid, main = "Résidus de Déviance")
+abline(h = 0, col = "red")
+```
+
+Les points sont relativement bien centrés autour de zéro, ce qui suggère que l'ajustement du modèle est globalement correct.
+
+- Test de surdispersion
+```{r}
+capture.output(performance::check_overdispersion(mod_bn1), file="disp_fin_txt")
+```
+
+- Validation externe du modèle
+```{r}
+
+predictions <- predict(mod_bn, newdata = test_data[,-1], type = "response")
+
+
+validation_results <- data.frame(Observed = test_data$docvis, Predicted = predictions)
+
+rmse <- sqrt(mean((test_data$docvis - predictions)^2))
+cat("RMSE sur l'ensemble de validation :", rmse, "\n")
+
+
+
+ggplot(validation_results, aes(x = Observed, y = Predicted)) +
+  geom_point() +
+  geom_abline(slope = 1, intercept = 0, col = "red") +
+  labs(title = "Observé vs Prédit", x = "Observé", y = "Prédit")
+
+
+
+```
+
+```{r}
+list(
+  "Poisson" = mod_ps,
+  "quasi-Poisson" = mod_qp,
+  "Binomial négatif" = mod_bn1
+) |>ggcoef_compare(exponentiate = TRUE)
+```
+
+
+# Résultats
+```{r}
+resultat <- gtsummary::tbl_regression(mod_bn1, exponentiate = T, show_single_row = c("outwork","kids","female"), label = list(outwork ~"Sans emploi",kids~ "Avec enfant",age~ "Age",female~ "Femme"))%>%
+  as_gt()
+gt::gtsave(resultat,"resultat.png")
+
+```
+
+
+
+Du tableau des coéfficients, on remarque que toutes les variables sont significatives au seuil de 5 % à l'exception de la variable Kids. 
+Au risque 5 % de se tromper, une augmentation du séjour d'un jour d'un patient à l'hopital multiplie la visite du médécin de 1,33 fois.
+
+De même, une augmentation d'une année de l'âge augmente moyennement d'un 1 % la visite chez un médecin. Cela suppose que lorque l'on prend de l'âge, l'organisme devenant de plus en plus faible, il est donc possible que le nombre de demande de soins médicaux augmentent.
+
+Concernant le statut d'emploi, comparativement aux individus ayant un emploi, le nombre moyen de visites chez un medécin au cours de l'année est mutiplié par 1,15.
+
+Aussi, les femmes rendent visite au medécin 1,14 fois plus que les hommes au cours de l'année. 
+
+
+
