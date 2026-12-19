@@ -36,6 +36,3 @@ Packages R : `tidyverse`, `AER`, `skimr`, `COUNT`, `MASS`, `performance`, `gtsum
 
 Ouvrir `regression_comptage.Rmd` dans RStudio et le knitter. Le document écrit quelques fichiers `.txt` de sorties dans le dossier courant.
 
-## Pour aller plus loin
-
-Conserver les zéros et comparer la binomiale négative à un modèle zéro-inflaté ou hurdle.
