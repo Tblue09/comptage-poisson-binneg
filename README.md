@@ -34,5 +34,3 @@ Les observations nulles, très nombreuses, ont été retirées pour adapter les 
 
 Packages R : `tidyverse`, `AER`, `skimr`, `COUNT`, `MASS`, `performance`, `gtsummary`, `ggstats`.
 
-Ouvrir `regression_comptage.Rmd` dans RStudio et le knitter. Le document écrit quelques fichiers `.txt` de sorties dans le dossier courant.
-
