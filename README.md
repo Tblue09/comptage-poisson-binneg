@@ -1,6 +1,6 @@
 # Facteurs du recours aux soins : régression de Poisson et binomiale négative
 
-Projet académique (Master Statistique appliquée aux vivants, CIPMA). Le nombre de visites chez le médecin est une variable de comptage, souvent plus dispersée que ne l'admet la loi de Poisson. Le projet présente le cadre théorique du modèle de Poisson et de ses extensions (quasi-Poisson, binomiale négative), puis les applique à un jeu de données de santé.
+Le nombre de visites chez le médecin est une variable de comptage, souvent plus dispersée que ne l'admet la loi de Poisson. Le projet présente le cadre théorique du modèle de Poisson et de ses extensions (quasi-Poisson, binomiale négative), puis les applique à un jeu de données de santé.
 
 ## Données
 
